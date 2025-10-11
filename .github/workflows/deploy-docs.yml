@@ -11,26 +11,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  contents: write
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
       
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -60,11 +48,26 @@ jobs:
           echo "Files in docs directory:"
           ls -la docs/
       
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: 'docs'
-      
       - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        run: |
+          # 配置git
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          
+          # 创建gh-pages分支（如果不存在）
+          git checkout -B gh-pages
+          
+          # 清除当前分支内容
+          rm -rf * .[^.]* ..?*
+          
+          # 从docs目录复制所有内容到根目录
+          cp -r docs/* .
+          
+          # 添加所有文件
+          git add .
+          
+          # 提交更改
+          git commit -m "Deploy to GitHub Pages" || echo "No changes to commit"
+          
+          # 推送到gh-pages分支
+          git push -f origin gh-pages

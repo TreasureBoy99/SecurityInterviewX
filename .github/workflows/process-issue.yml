@@ -95,10 +95,5 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `✅ 您的问题已成功添加到项目中！
-
-- 分类: ${{ env.CATEGORY }}
-- 文件位置: ${{ env.FILE_PATH }}
-
-文档已自动更新。感谢您的贡献！`
+              body: '✅ 您的问题已成功添加到项目中！\n\n- 分类: ${{ env.CATEGORY }}\n- 文件位置: ${{ env.FILE_PATH }}\n\n文档已自动更新。感谢您的贡献！'
             })
