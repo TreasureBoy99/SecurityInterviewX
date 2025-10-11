@@ -30,10 +30,28 @@ jobs:
         run: python update_readmes.py
       
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
-          force_orphan: true
-          enable_jekyll: false
-          allow_empty_commit: false
+        run: |
+          # 创建临时目录
+          TEMP_DIR=$(mktemp -d)
+          
+          # 复制docs目录内容到临时目录
+          cp -r docs/* $TEMP_DIR/
+          
+          # 确保.nojekyll文件存在
+          touch $TEMP_DIR/.nojekyll
+          
+          # 复制章节文件到临时目录
+          cp -r Chapter* $TEMP_DIR/
+          
+          # 设置git配置
+          cd $TEMP_DIR
+          git init
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          
+          # 添加并提交文件
+          git add .
+          git commit -m "Deploy to GitHub Pages"
+          
+          # 强制推送到gh-pages分支
+          git push -f "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gh-pages
