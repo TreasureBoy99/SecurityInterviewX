@@ -110,6 +110,7 @@ def update_chapter_readme(chapter_dir, chapter_title, questions):
 {questions_content}
 
 [返回总目录](../SUMMARY.md)
+[返回项目主页](../README.md)
 """
     
     # 写入README文件
@@ -119,13 +120,11 @@ def update_chapter_readme(chapter_dir, chapter_title, questions):
     print(f"已更新 {readme_path}")
 
 def update_summary(chapters_info):
-    """更新SUMMARY.md文件和docs/_sidebar.md文件"""
+    """更新SUMMARY.md文件"""
     summary_path = BASE_DIR / "SUMMARY.md"
-    sidebar_path = BASE_DIR / "docs" / "_sidebar.md"
     
     # 构建SUMMARY内容
     summary_content = ["# 目录"]
-    sidebar_content = ["* [首页](/)  ", "* [项目介绍](../README.md)", "* 章节概览"]
     
     # 按章节号排序
     sorted_chapters = sorted(chapters_info.items(), key=lambda x: get_chapter_number(x[0]))
@@ -133,25 +132,16 @@ def update_summary(chapters_info):
     for chapter_dir, (chapter_title, questions) in sorted_chapters:
         chapter_name = os.path.basename(str(chapter_dir))
         summary_content.append(f"- [{chapter_title}]({chapter_name}/README.md)")
-        sidebar_content.append(f"  * [{chapter_title}](../{chapter_name}/README.md)")
         
         # 添加问题列表到SUMMARY
         for q_file, q_title in questions:
             summary_content.append(f"  - [{q_title}]({chapter_name}/{q_file})")
     
-    # 添加更新日志链接到侧边栏
-    sidebar_content.append("* [更新日志](changelog.md)")
-    
     # 写入SUMMARY文件
     with open(summary_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(summary_content))
     
-    # 写入sidebar文件
-    with open(sidebar_path, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(sidebar_content))
-    
     print(f"已更新 {summary_path}")
-    print(f"已更新 {sidebar_path}")
 
 def update_root_readme(chapters_info):
     """更新项目根目录的README.md文件"""
@@ -242,6 +232,38 @@ def update_root_readme(chapters_info):
     
     print(f"已更新 {readme_path}")
 
+def update_index_html(chapters_info):
+    """更新docs/index.html文件，生成章节链接"""
+    index_path = BASE_DIR / "docs" / "index.html"
+    
+    # 按章节号排序
+    sorted_chapters = sorted(chapters_info.items(), key=lambda x: get_chapter_number(x[0]))
+    
+    # 生成章节链接HTML
+    chapter_links = []
+    for chapter_dir, (chapter_title, _) in sorted_chapters:
+        chapter_name = os.path.basename(str(chapter_dir))
+        chapter_links.append(f'<div class="chapter-item"><a href="../{chapter_name}/README.md" class="chapter-link">{chapter_title}</a></div>')
+    
+    # 读取现有index.html内容
+    try:
+        with open(index_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        # 替换章节链接部分
+        chapter_links_html = '\n        '.join(chapter_links)
+        content = re.sub(r'<div class="chapters">\n        <!--.*?-->\n        <!--.*?-->\n    </div>', 
+                        f'<div class="chapters">\n        {chapter_links_html}\n    </div>', 
+                        content, flags=re.DOTALL)
+        
+        # 写入更新后的内容
+        with open(index_path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        
+        print(f"已更新 {index_path}")
+    except Exception as e:
+        print(f"更新index.html时出错: {e}")
+
 def main():
     """主函数"""
     print("开始更新网安面试题项目文档...")
@@ -282,6 +304,9 @@ def main():
     
     # 更新根目录README.md
     update_root_readme(chapters_info)
+    
+    # 更新index.html
+    update_index_html(chapters_info)
     
     print("\n所有文档更新完成！")
 

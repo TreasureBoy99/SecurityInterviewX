@@ -1,79 +1,136 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <title>网安面试题汇总 | Sec-Interview</title>
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-  <meta name="description" content="全面的网络安全面试题汇总，涵盖各类安全知识点">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
-  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
-  <style>
-    :root {
-      --theme-color: #42b983;
-    }
-    .sidebar > h1.app-name {
-      font-size: 1.5rem;
-      margin-bottom: 1rem;
-    }
-    .markdown-section {
-      max-width: 900px;
-    }
-    .markdown-section code {
-      color: #e96900;
-    }
-    .markdown-section pre > code {
-      color: #383a42;
-    }
-    .markdown-section h1 {
-      font-size: 2rem;
-      margin-bottom: 1rem;
-    }
-    .markdown-section h2 {
-      margin-top: 2rem;
-    }
-    .sidebar-nav li {
-      margin: 0.5rem 0;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurityInterviewX - 网络安全面试题汇总</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 2px solid #eaeaea;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #7f8c8d;
+            font-size: 18px;
+        }
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .nav-link {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        .nav-link:hover {
+            background-color: #2980b9;
+        }
+        .chapters {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .chapter-item {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .chapter-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .chapter-link {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+        }
+        footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eaeaea;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
 </head>
 <body>
-  <div id="app"></div>
-  <script>
-    window.$docsify = {
-      name: '网安面试题汇总',
-      repo: 'https://github.com/yourusername/Sec-Interview',
-      loadSidebar: true,
-      subMaxLevel: 3,
-      auto2top: true,
-      homepage: '../README.md',
-      search: {
-        maxAge: 86400000, // 过期时间，单位毫秒，默认一天
-        paths: 'auto',
-        placeholder: '搜索',
-        noData: '没有找到结果',
-        depth: 6,
-        hideOtherSidebarContent: false
-      },
-      pagination: {
-        previousText: '上一章节',
-        nextText: '下一章节',
-        crossChapter: true,
-        crossChapterText: true,
-      },
-      copyCode: {
-        buttonText : '复制',
-        errorText  : '错误',
-        successText: '已复制'
-      }
-    }
-  </script>
-  <!-- Docsify v4 -->
-  <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
-  <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/search.min.js"></script>
-  <script src="//cdn.jsdelivr.net/npm/docsify-copy-code/dist/docsify-copy-code.min.js"></script>
-  <script src="//cdn.jsdelivr.net/npm/docsify-pagination/dist/docsify-pagination.min.js"></script>
-  <script src="//cdn.jsdelivr.net/npm/prismjs/components/prism-bash.min.js"></script>
-  <script src="//cdn.jsdelivr.net/npm/prismjs/components/prism-python.min.js"></script>
-  <script src="//cdn.jsdelivr.net/npm/prismjs/components/prism-json.min.js"></script>
+    <header>
+        <h1>SecurityInterviewX</h1>
+        <p>网络安全面试题汇总</p>
+    </header>
+    
+    <div class="navigation">
+        <a href="../README.md" class="nav-link">项目介绍</a>
+        <a href="../SUMMARY.md" class="nav-link">目录索引</a>
+        <a href="../CHANGELOG.md" class="nav-link">更新日志</a>
+    </div>
+    
+    <h2>章节列表</h2>
+    <p>点击下方章节进入对应的面试题集：</p>
+    
+    <div class="chapters">
+        <div class="chapter-item"><a href="../Chapter1/README.md" class="chapter-link">1. 信息收集</a></div>
+        <div class="chapter-item"><a href="../Chapter2/README.md" class="chapter-link">2. XSS</a></div>
+        <div class="chapter-item"><a href="../Chapter3/README.md" class="chapter-link">3. CSRF</a></div>
+        <div class="chapter-item"><a href="../Chapter4/README.md" class="chapter-link">4. SQL 注入</a></div>
+        <div class="chapter-item"><a href="../Chapter5/README.md" class="chapter-link">5. 横向移动</a></div>
+        <div class="chapter-item"><a href="../Chapter6/README.md" class="chapter-link">6. 中间件</a></div>
+        <div class="chapter-item"><a href="../Chapter7/README.md" class="chapter-link">7. 蓝队防守</a></div>
+        <div class="chapter-item"><a href="../Chapter8/README.md" class="chapter-link">8. 内网穿透</a></div>
+        <div class="chapter-item"><a href="../Chapter9/README.md" class="chapter-link">9. 权限维持</a></div>
+        <div class="chapter-item"><a href="../Chapter10/README.md" class="chapter-link">10. SSRF</a></div>
+        <div class="chapter-item"><a href="../Chapter11/README.md" class="chapter-link">11. XXE</a></div>
+        <div class="chapter-item"><a href="../Chapter12/README.md" class="chapter-link">12. 文件上传漏洞</a></div>
+        <div class="chapter-item"><a href="../Chapter13/README.md" class="chapter-link">13. RCE</a></div>
+        <div class="chapter-item"><a href="../Chapter14/README.md" class="chapter-link">14. 反序列化漏洞</a></div>
+        <div class="chapter-item"><a href="../Chapter15/README.md" class="chapter-link">15. 权限提升</a></div>
+        <div class="chapter-item"><a href="../Chapter16/README.md" class="chapter-link">16. 文件包含漏洞</a></div>
+        <div class="chapter-item"><a href="../Chapter17/README.md" class="chapter-link">17. MongoDB 注入</a></div>
+        <div class="chapter-item"><a href="../Chapter18/README.md" class="chapter-link">18. CORS</a></div>
+        <div class="chapter-item"><a href="../Chapter19/README.md" class="chapter-link">19. 远控免杀</a></div>
+        <div class="chapter-item"><a href="../Chapter20/README.md" class="chapter-link">20. PHP 代码审计</a></div>
+        <div class="chapter-item"><a href="../Chapter21/README.md" class="chapter-link">21. JAVA 代码审计</a></div>
+        <div class="chapter-item"><a href="../Chapter22/README.md" class="chapter-link">22. 操作系统</a></div>
+        <div class="chapter-item"><a href="../Chapter23/README.md" class="chapter-link">23. 逆向破解</a></div>
+        <div class="chapter-item"><a href="../Chapter24/README.md" class="chapter-link">24. 痕迹清除</a></div>
+        <div class="chapter-item"><a href="../Chapter25/README.md" class="chapter-link">25. 钓鱼社工</a></div>
+        <div class="chapter-item"><a href="../Chapter26/README.md" class="chapter-link">26. 二进制</a></div>
+        <div class="chapter-item"><a href="../Chapter27/README.md" class="chapter-link">27. 密码学</a></div>
+        <div class="chapter-item"><a href="../Chapter28/README.md" class="chapter-link">28. 区块链安全</a></div>
+        <div class="chapter-item"><a href="../Chapter29/README.md" class="chapter-link">29. AI安全</a></div>
+        <div class="chapter-item"><a href="../Chapter30/README.md" class="chapter-link">30. 云安全</a></div>
+        <div class="chapter-item"><a href="../Chapter31/README.md" class="chapter-link">31. 其他安全问题</a></div>
+    </div>
+    
+    <footer>
+        <p>© 2024 SecurityInterviewX - 网络安全面试题汇总</p>
+    </footer>
 </body>
 </html>
