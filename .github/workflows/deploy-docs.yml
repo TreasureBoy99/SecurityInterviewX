@@ -9,6 +9,11 @@ on:
       - 'README.md'
       - 'SUMMARY.md'
   workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manual deployment'
+        required: false
+        default: 'Manual trigger'
 
 permissions:
   contents: write
@@ -28,25 +33,28 @@ jobs:
       - name: Update README files
         run: python update_readmes.py
       
-      - name: Prepare docs directory
+      - name: Prepare content for deployment
         run: |
-          # 确保docs目录存在
-          mkdir -p docs
+          # 创建临时目录来存储要部署的内容
+          mkdir -p /tmp/deploy-content
           
-          # 复制所有章节到docs目录
-          cp -r Chapter* docs/
+          # 复制所有章节到临时目录
+          cp -r Chapter* /tmp/deploy-content/ 2>/dev/null || echo "No Chapter directories to copy"
           
-          # 复制主文件到docs目录
-          cp README.md docs/
-          cp SUMMARY.md docs/
-          cp CHANGELOG.md docs/
+          # 复制主文件到临时目录
+          cp README.md /tmp/deploy-content/ 2>/dev/null || echo "README.md not found"
+          cp SUMMARY.md /tmp/deploy-content/ 2>/dev/null || echo "SUMMARY.md not found"
+          cp CHANGELOG.md /tmp/deploy-content/ 2>/dev/null || echo "CHANGELOG.md not found"
+          
+          # 复制docs目录内容到临时目录
+          cp -r docs/* /tmp/deploy-content/ 2>/dev/null || echo "No docs content to copy"
           
           # 确保.nojekyll文件存在（禁用Jekyll）
-          touch docs/.nojekyll
+          touch /tmp/deploy-content/.nojekyll
           
           # 验证关键文件存在
-          echo "Files in docs directory:"
-          ls -la docs/
+          echo "Files in deploy content directory:"
+          ls -la /tmp/deploy-content/
       
       - name: Deploy to GitHub Pages
         run: |
@@ -54,14 +62,14 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           
-          # 创建gh-pages分支（如果不存在）
+          # 切换到gh-pages分支（如果不存在则创建）
           git checkout -B gh-pages
           
-          # 清除当前分支内容
-          rm -rf * .[^.]* ..?*
+          # 清除当前分支内容，但保留.git目录
+          find . -not -path "./.git/*" -not -name ".git" -delete 2>/dev/null || true
           
-          # 从docs目录复制所有内容到根目录
-          cp -r docs/* .
+          # 从临时目录复制所有内容到当前目录
+          cp -r /tmp/deploy-content/* . 2>/dev/null || echo "Nothing to copy from deploy content"
           
           # 添加所有文件
           git add .
