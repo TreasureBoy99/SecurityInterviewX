@@ -2,9 +2,12 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SecurityInterviewX - 网络安全面试题汇总</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown-light.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.1/markdown-it.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', sans-serif;
@@ -38,6 +41,68 @@
             max-width: 1200px;
             margin: 0 auto;
             padding: 20px;
+            display: flex;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-right: 20px;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            display: none;
+        }
+        
+        .sidebar h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 10px;
+        }
+        
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .toc-list li {
+            margin-bottom: 8px;
+        }
+        
+        .toc-list a {
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            display: block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .toc-list a:hover {
+            background-color: #f6f8fa;
+            color: #3498db;
+        }
+        
+        .toc-level-1 a {
+            font-weight: 600;
+        }
+        
+        .toc-level-2 a {
+            padding-left: 20px;
+        }
+        
+        .toc-level-3 a {
+            padding-left: 30px;
         }
         
         .navigation {
@@ -66,6 +131,24 @@
         }
         
         .content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .markdown-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .home-content {
             background-color: white;
             border-radius: 8px;
             padding: 30px;
@@ -117,14 +200,144 @@
             font-size: 14px;
         }
         
+        /* 美化Markdown内容显示 */
         .markdown-body {
-            padding: 20px 0;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        
+        .markdown-body h1,
+        .markdown-body h2,
+        .markdown-body h3,
+        .markdown-body h4,
+        .markdown-body h5,
+        .markdown-body h6 {
+            margin-top: 24px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+        
+        .markdown-body h1 {
+            padding-bottom: 0.3em;
+            font-size: 2em;
+            border-bottom: 1px solid #eaecef;
+        }
+        
+        .markdown-body h2 {
+            padding-bottom: 0.3em;
+            font-size: 1.5em;
+            border-bottom: 1px solid #eaecef;
+        }
+        
+        .markdown-body p {
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        
+        .markdown-body ul,
+        .markdown-body ol {
+            padding-left: 2em;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        
+        .markdown-body li {
+            margin-bottom: 8px;
+        }
+        
+        .markdown-body pre {
+            padding: 16px;
+            overflow: auto;
+            font-size: 85%;
+            line-height: 1.45;
+            background-color: #f6f8fa;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        
+        .markdown-body code {
+            padding: 0.2em 0.4em;
+            margin: 0;
+            font-size: 85%;
+            background-color: rgba(27,31,35,0.05);
+            border-radius: 3px;
+        }
+        
+        .markdown-body pre code {
+            padding: 0;
+            margin: 0;
+            font-size: 100%;
+            background-color: transparent;
+            border-radius: 0;
+        }
+        
+        .markdown-body blockquote {
+            padding: 0 1em;
+            color: #6a737d;
+            border-left: 0.25em solid #dfe2e5;
+            margin-bottom: 16px;
+        }
+        
+        .markdown-body table {
+            width: 100%;
+            overflow: auto;
+            margin-bottom: 16px;
+        }
+        
+        .markdown-body table th,
+        .markdown-body table td {
+            padding: 6px 13px;
+            border: 1px solid #dfe2e5;
+        }
+        
+        .markdown-body table tr:nth-child(2n) {
+            background-color: #f6f8fa;
+        }
+        
+        /* 居中显示返回链接 */
+        .markdown-body p a[href*="SUMMARY.md"],
+        .markdown-body p a[href*="README.md"] {
+            display: inline-block;
+            background-color: #95a5a6;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .markdown-body p a[href*="SUMMARY.md"]:hover,
+        .markdown-body p a[href*="README.md"]:hover {
+            background-color: #7f8c8d;
+        }
+        
+        /* 当两个返回链接在同一段落时，居中显示 */
+        .markdown-body p:has(a[href*="SUMMARY.md"]),
+        .markdown-body p:has(a[href*="README.md"]) {
+            text-align: center;
         }
         
         /* 响应式设计 */
         @media (max-width: 768px) {
             .container {
+                flex-direction: column;
                 padding: 10px;
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+            
+            .sidebar {
+                width: 100%;
+                margin-top: 20px;
+                position: static;
             }
             
             .content {
@@ -138,6 +351,63 @@
             .chapters {
                 grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             }
+            
+            .markdown-body {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+        
+        .back-button {
+            background-color: #95a5a6;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        
+        .back-button:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .toggle-toc {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .toggle-toc:hover {
+            background-color: #2980b9;
+        }
+        
+        @media (max-width: 768px) {
+            .toggle-toc {
+                display: block;
+            }
         }
     </style>
 </head>
@@ -148,54 +418,315 @@
     </div>
     
     <div class="container">
-        <div class="navigation">
-            <a href="./README.md" class="nav-link">项目介绍</a>
-            <a href="./SUMMARY.md" class="nav-link">目录索引</a>
-            <a href="./CHANGELOG.md" class="nav-link">更新日志</a>
-        </div>
-        
-        <div class="content">
-            <h2>章节列表</h2>
-            <p>点击下方章节进入对应的面试题集：</p>
+        <div class="main-content">
+            <div class="navigation">
+                <a href="#" onclick="showHome()" class="nav-link">首页</a>
+                <a href="#" onclick="loadMarkdown('./README.md')" class="nav-link">项目介绍</a>
+                <a href="#" onclick="loadMarkdown('./SUMMARY.md')" class="nav-link">目录索引</a>
+                <a href="#" onclick="loadMarkdown('./CHANGELOG.md')" class="nav-link">更新日志</a>
+            </div>
             
-            <div class="chapters">
-                <div class="chapter-item"><a href="./Chapter1/README.md" class="chapter-link">1. 信息收集</a></div>
-                <div class="chapter-item"><a href="./Chapter2/README.md" class="chapter-link">2. XSS</a></div>
-                <div class="chapter-item"><a href="./Chapter3/README.md" class="chapter-link">3. CSRF</a></div>
-                <div class="chapter-item"><a href="./Chapter4/README.md" class="chapter-link">4. SQL 注入</a></div>
-                <div class="chapter-item"><a href="./Chapter5/README.md" class="chapter-link">5. 横向移动</a></div>
-                <div class="chapter-item"><a href="./Chapter6/README.md" class="chapter-link">6. 中间件</a></div>
-                <div class="chapter-item"><a href="./Chapter7/README.md" class="chapter-link">7. 蓝队防守</a></div>
-                <div class="chapter-item"><a href="./Chapter8/README.md" class="chapter-link">8. 内网穿透</a></div>
-                <div class="chapter-item"><a href="./Chapter9/README.md" class="chapter-link">9. 权限维持</a></div>
-                <div class="chapter-item"><a href="./Chapter10/README.md" class="chapter-link">10. SSRF</a></div>
-                <div class="chapter-item"><a href="./Chapter11/README.md" class="chapter-link">11. XXE</a></div>
-                <div class="chapter-item"><a href="./Chapter12/README.md" class="chapter-link">12. 文件上传漏洞</a></div>
-                <div class="chapter-item"><a href="./Chapter13/README.md" class="chapter-link">13. RCE</a></div>
-                <div class="chapter-item"><a href="./Chapter14/README.md" class="chapter-link">14. 反序列化漏洞</a></div>
-                <div class="chapter-item"><a href="./Chapter15/README.md" class="chapter-link">15. 权限提升</a></div>
-                <div class="chapter-item"><a href="./Chapter16/README.md" class="chapter-link">16. 文件包含漏洞</a></div>
-                <div class="chapter-item"><a href="./Chapter17/README.md" class="chapter-link">17. MongoDB 注入</a></div>
-                <div class="chapter-item"><a href="./Chapter18/README.md" class="chapter-link">18. CORS</a></div>
-                <div class="chapter-item"><a href="./Chapter19/README.md" class="chapter-link">19. 远控免杀</a></div>
-                <div class="chapter-item"><a href="./Chapter20/README.md" class="chapter-link">20. PHP 代码审计</a></div>
-                <div class="chapter-item"><a href="./Chapter21/README.md" class="chapter-link">21. JAVA 代码审计</a></div>
-                <div class="chapter-item"><a href="./Chapter22/README.md" class="chapter-link">22. 操作系统</a></div>
-                <div class="chapter-item"><a href="./Chapter23/README.md" class="chapter-link">23. 逆向破解</a></div>
-                <div class="chapter-item"><a href="./Chapter24/README.md" class="chapter-link">24. 痕迹清除</a></div>
-                <div class="chapter-item"><a href="./Chapter25/README.md" class="chapter-link">25. 钓鱼社工</a></div>
-                <div class="chapter-item"><a href="./Chapter26/README.md" class="chapter-link">26. 二进制</a></div>
-                <div class="chapter-item"><a href="./Chapter27/README.md" class="chapter-link">27. 密码学</a></div>
-                <div class="chapter-item"><a href="./Chapter28/README.md" class="chapter-link">28. 区块链安全</a></div>
-                <div class="chapter-item"><a href="./Chapter29/README.md" class="chapter-link">29. AI安全</a></div>
-                <div class="chapter-item"><a href="./Chapter30/README.md" class="chapter-link">30. 云安全</a></div>
-                <div class="chapter-item"><a href="./Chapter31/README.md" class="chapter-link">31. 其他安全问题</a></div>
+            <div id="home-content" class="home-content">
+                <h2>章节列表</h2>
+                <p>点击下方章节进入对应的面试题集：</p>
+                
+                <div class="chapters">
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter1/README.md')" class="chapter-link">1. 信息收集</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter2/README.md')" class="chapter-link">2. XSS</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter3/README.md')" class="chapter-link">3. CSRF</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter4/README.md')" class="chapter-link">4. SQL 注入</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter5/README.md')" class="chapter-link">5. 横向移动</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter6/README.md')" class="chapter-link">6. 中间件</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter7/README.md')" class="chapter-link">7. 蓝队防守</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter8/README.md')" class="chapter-link">8. 内网穿透</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter9/README.md')" class="chapter-link">9. 权限维持</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter10/README.md')" class="chapter-link">10. SSRF</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter11/README.md')" class="chapter-link">11. XXE</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter12/README.md')" class="chapter-link">12. 文件上传漏洞</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter13/README.md')" class="chapter-link">13. RCE</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter14/README.md')" class="chapter-link">14. 反序列化漏洞</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter15/README.md')" class="chapter-link">15. 权限提升</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter16/README.md')" class="chapter-link">16. 文件包含漏洞</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter17/README.md')" class="chapter-link">17. MongoDB 注入</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter18/README.md')" class="chapter-link">18. CORS</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter19/README.md')" class="chapter-link">19. 远控免杀</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter20/README.md')" class="chapter-link">20. PHP 代码审计</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter21/README.md')" class="chapter-link">21. JAVA 代码审计</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter22/README.md')" class="chapter-link">22. 操作系统</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter23/README.md')" class="chapter-link">23. 逆向破解</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter24/README.md')" class="chapter-link">24. 痕迹清除</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter25/README.md')" class="chapter-link">25. 钓鱼社工</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter26/README.md')" class="chapter-link">26. 二进制</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter27/README.md')" class="chapter-link">27. 密码学</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter28/README.md')" class="chapter-link">28. 区块链安全</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter29/README.md')" class="chapter-link">29. AI安全</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter30/README.md')" class="chapter-link">30. 云安全</a></div>
+                    <div class="chapter-item"><a href="#" onclick="loadMarkdown('./Chapter31/README.md')" class="chapter-link">31. 其他安全问题</a></div>
+                </div>
+            </div>
+            
+            <div id="markdown-content" class="markdown-content">
+                <button class="toggle-toc" onclick="toggleToc()">显示/隐藏目录</button>
+                <a href="#" onclick="showHome()" class="back-button">← 返回首页</a>
+                <div id="markdown-body" class="markdown-body"></div>
+            </div>
+            
+            <div class="footer">
+                <p>© 2024 SecurityInterviewX - 网络安全面试题汇总</p>
             </div>
         </div>
         
-        <div class="footer">
-            <p>© 2024 SecurityInterviewX - 网络安全面试题汇总</p>
+        <div id="sidebar" class="sidebar">
+            <h3>目录导航</h3>
+            <ul id="toc" class="toc-list"></ul>
         </div>
     </div>
+
+    <script>
+        // 等待DOM加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化markdown-it
+            const md = window.markdownit({
+                html: true,
+                linkify: true,
+                typographer: true,
+                highlight: function (str, lang) {
+                    if (lang && hljs.getLanguage(lang)) {
+                        try {
+                            return hljs.highlight(str, { language: lang }).value;
+                        } catch (__) {}
+                    }
+                    return ''; // use external default escaping
+                }
+            });
+            
+            // 全局错误处理
+            window.addEventListener('error', function(e) {
+                console.warn('捕获到错误（可能来自浏览器扩展）:', e.error);
+            });
+            
+            // 切换目录显示
+            window.toggleToc = function() {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.style.display = sidebar.style.display === 'none' ? 'block' : 'none';
+            };
+            
+            // 生成目录导航
+            function generateToc(htmlContent) {
+                const container = document.createElement('div');
+                container.innerHTML = htmlContent;
+                
+                const tocList = document.getElementById('toc');
+                tocList.innerHTML = '';
+                
+                // 添加页面标题作为第一项
+                const pageTitle = container.querySelector('h1');
+                if (pageTitle) {
+                    const link = document.createElement('a');
+                    link.href = '#';
+                    link.textContent = pageTitle.textContent;
+                    link.onclick = function(e) {
+                        e.preventDefault();
+                        document.querySelector('.markdown-body').scrollTo({ top: 0, behavior: 'smooth' });
+                    };
+                    
+                    const listItem = document.createElement('li');
+                    listItem.className = 'toc-level-1';
+                    listItem.appendChild(link);
+                    tocList.appendChild(listItem);
+                }
+                
+                // 添加所有标题
+                const headers = container.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                headers.forEach(header => {
+                    // 为标题添加ID以便链接可以跳转
+                    if (!header.id) {
+                        header.id = header.textContent.trim().replace(/\s+/g, '-');
+                    }
+                    
+                    const level = parseInt(header.tagName.charAt(1));
+                    const link = document.createElement('a');
+                    link.href = '#' + header.id;
+                    link.textContent = header.textContent;
+                    link.onclick = function(e) {
+                        e.preventDefault();
+                        const targetElement = document.getElementById(header.id);
+                        if (targetElement) {
+                            targetElement.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    };
+                    
+                    const listItem = document.createElement('li');
+                    listItem.className = `toc-level-${level}`;
+                    listItem.appendChild(link);
+                    tocList.appendChild(listItem);
+                });
+                
+                // 添加列表中的链接（如面试题目列表）
+                const lists = container.querySelectorAll('ul, ol');
+                lists.forEach(list => {
+                    const items = list.querySelectorAll('li');
+                    items.forEach(item => {
+                        const link = item.querySelector('a');
+                        if (link) {
+                            const listItem = document.createElement('li');
+                            listItem.className = 'toc-level-link';
+                            const newLink = document.createElement('a');
+                            newLink.href = link.href;
+                            newLink.textContent = link.textContent;
+                            // 复制原始链接的点击行为
+                            newLink.onclick = function(e) {
+                                // 如果是内部Markdown链接，使用我们的加载函数
+                                if (link.href.endsWith('.md') && !link.href.startsWith('http')) {
+                                    e.preventDefault();
+                                    loadMarkdown(link.getAttribute('href'));
+                                }
+                            };
+                            listItem.appendChild(newLink);
+                            tocList.appendChild(listItem);
+                        }
+                    });
+                });
+                
+                // 显示侧边栏
+                document.getElementById('sidebar').style.display = 'block';
+            }
+            
+            // 为首页生成目录导航
+            function generateHomeToc() {
+                const tocList = document.getElementById('toc');
+                tocList.innerHTML = '';
+                
+                // 添加首页标题
+                const homeTitle = document.createElement('li');
+                homeTitle.className = 'toc-level-1';
+                const homeLink = document.createElement('a');
+                homeLink.href = '#';
+                homeLink.textContent = 'SecurityInterviewX';
+                homeLink.onclick = function(e) {
+                    e.preventDefault();
+                    document.querySelector('.home-content').scrollTo({ top: 0, behavior: 'smooth' });
+                };
+                homeTitle.appendChild(homeLink);
+                tocList.appendChild(homeTitle);
+                
+                // 添加章节列表标题
+                const chaptersTitle = document.createElement('li');
+                chaptersTitle.className = 'toc-level-2';
+                const chaptersLink = document.createElement('a');
+                chaptersLink.href = '#chapters-list';
+                chaptersLink.textContent = '章节列表';
+                chaptersLink.onclick = function(e) {
+                    e.preventDefault();
+                    document.querySelector('.chapters').scrollIntoView({ behavior: 'smooth' });
+                };
+                chaptersTitle.appendChild(chaptersLink);
+                tocList.appendChild(chaptersTitle);
+                
+                // 添加所有章节
+                const chapters = document.querySelectorAll('.chapter-item');
+                chapters.forEach((chapter, index) => {
+                    const chapterTitle = document.createElement('li');
+                    chapterTitle.className = 'toc-level-link';
+                    const chapterLink = document.createElement('a');
+                    chapterLink.href = '#chapter-' + (index + 1);
+                    chapterLink.textContent = chapter.querySelector('.chapter-link').textContent;
+                    chapterLink.onclick = function(e) {
+                        e.preventDefault();
+                        chapter.scrollIntoView({ behavior: 'smooth' });
+                    };
+                    chapterTitle.appendChild(chapterLink);
+                    tocList.appendChild(chapterTitle);
+                });
+                
+                // 为章节项添加ID以便目录链接可以工作
+                chapters.forEach((chapter, index) => {
+                    chapter.id = 'chapter-' + (index + 1);
+                });
+                
+                // 显示侧边栏
+                document.getElementById('sidebar').style.display = 'block';
+            }
+            
+            // 处理Markdown内容中的链接点击事件
+            function handleMarkdownLinks() {
+                document.querySelectorAll('#markdown-body a').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        const href = this.getAttribute('href');
+                        // 检查是否是相对链接且指向md文件
+                        if (href && href.endsWith('.md') && !href.startsWith('http')) {
+                            e.preventDefault();
+                            loadMarkdown(href);
+                        }
+                        // 检查是否是返回首页的链接
+                        else if (href === '../SUMMARY.md' || href === '../README.md' || href === './SUMMARY.md' || href === './README.md') {
+                            e.preventDefault();
+                            if (href.includes('SUMMARY') || href === './SUMMARY.md') {
+                                loadMarkdown('./SUMMARY.md');
+                            } else {
+                                loadMarkdown('./README.md');
+                            }
+                        }
+                    });
+                });
+            }
+            
+            window.showHome = function() {
+                document.getElementById('home-content').style.display = 'block';
+                document.getElementById('markdown-content').style.display = 'none';
+                document.getElementById('sidebar').style.display = 'block';
+                window.scrollTo(0, 0);
+                
+                // 为首页生成目录
+                generateHomeToc();
+            };
+            
+            window.loadMarkdown = function(url) {
+                // 显示加载状态
+                document.getElementById('markdown-body').innerHTML = '<div class="loading">加载中...</div>';
+                document.getElementById('home-content').style.display = 'none';
+                document.getElementById('markdown-content').style.display = 'block';
+                window.scrollTo(0, 0);
+                
+                // 使用fetch API加载Markdown文件
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('HTTP error ' + response.status);
+                        }
+                        return response.text();
+                    })
+                    .then(text => {
+                        // 渲染Markdown内容
+                        const htmlContent = md.render(text);
+                        document.getElementById('markdown-body').innerHTML = htmlContent;
+                        document.getElementById('home-content').style.display = 'none';
+                        document.getElementById('markdown-content').style.display = 'block';
+                        window.scrollTo(0, 0);
+                        
+                        // 生成目录导航
+                        generateToc(htmlContent);
+                        
+                        // 处理代码高亮
+                        document.querySelectorAll('pre code').forEach((block) => {
+                            hljs.highlightElement(block);
+                        });
+                        
+                        // 处理新渲染内容中的链接
+                        handleMarkdownLinks();
+                    })
+                    .catch(error => {
+                        console.error('加载Markdown文件时出错:', error);
+                        document.getElementById('markdown-body').innerHTML = '<div class="error"><h2>文件加载失败</h2><p>无法加载文件: ' + url + '</p><p>错误信息: ' + error.message + '</p><p>请确保您正在使用本地服务器运行此页面，直接打开文件可能无法正常工作。</p></div>';
+                        document.getElementById('home-content').style.display = 'none';
+                        document.getElementById('markdown-content').style.display = 'block';
+                        window.scrollTo(0, 0);
+                    });
+            };
+            
+            // 初始化时为首页生成目录
+            generateHomeToc();
+        });
+    </script>
 </body>
 </html>
