@@ -33,49 +33,33 @@ jobs:
       - name: Update README files
         run: python update_readmes.py
       
-      - name: Prepare content for deployment
+      - name: Prepare deployment directory
         run: |
-          # 创建临时目录来存储要部署的内容
-          mkdir -p /tmp/deploy-content
+          # 创建部署目录
+          mkdir -p _site
           
-          # 复制所有章节到临时目录
-          cp -r Chapter* /tmp/deploy-content/ 2>/dev/null || echo "No Chapter directories to copy"
+          # 复制所有章节到部署目录
+          cp -r Chapter* _site/ 2>/dev/null || echo "No Chapter directories to copy"
           
-          # 复制主文件到临时目录
-          cp README.md /tmp/deploy-content/ 2>/dev/null || echo "README.md not found"
-          cp SUMMARY.md /tmp/deploy-content/ 2>/dev/null || echo "SUMMARY.md not found"
-          cp CHANGELOG.md /tmp/deploy-content/ 2>/dev/null || echo "CHANGELOG.md not found"
+          # 复制主文件到部署目录
+          cp README.md _site/ 2>/dev/null || echo "README.md not found"
+          cp SUMMARY.md _site/ 2>/dev/null || echo "SUMMARY.md not found"
+          cp CHANGELOG.md _site/ 2>/dev/null || echo "CHANGELOG.md not found"
           
-          # 复制docs目录内容到临时目录
-          cp -r docs/* /tmp/deploy-content/ 2>/dev/null || echo "No docs content to copy"
+          # 复制docs目录内容到部署目录根目录
+          cp -r docs/* _site/ 2>/dev/null || echo "No docs content to copy"
           
           # 确保.nojekyll文件存在（禁用Jekyll）
-          touch /tmp/deploy-content/.nojekyll
+          touch _site/.nojekyll
           
           # 验证关键文件存在
-          echo "Files in deploy content directory:"
-          ls -la /tmp/deploy-content/
+          echo "Files in deployment directory:"
+          ls -la _site/
       
       - name: Deploy to GitHub Pages
-        run: |
-          # 配置git
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          
-          # 切换到gh-pages分支（如果不存在则创建）
-          git checkout -B gh-pages
-          
-          # 清除当前分支内容，但保留.git目录
-          find . -not -path "./.git/*" -not -name ".git" -delete 2>/dev/null || true
-          
-          # 从临时目录复制所有内容到当前目录
-          cp -r /tmp/deploy-content/* . 2>/dev/null || echo "Nothing to copy from deploy content"
-          
-          # 添加所有文件
-          git add .
-          
-          # 提交更改
-          git commit -m "Deploy to GitHub Pages" || echo "No changes to commit"
-          
-          # 推送到gh-pages分支
-          git push -f origin gh-pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
+          force_orphan: true
