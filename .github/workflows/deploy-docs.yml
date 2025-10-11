@@ -8,18 +8,29 @@ on:
       - 'Chapter*/**'
       - 'README.md'
       - 'SUMMARY.md'
-  workflow_dispatch: # 添加手动触发功能
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Pages
+        uses: actions/configure-pages@v3
       
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -29,29 +40,31 @@ jobs:
       - name: Update README files
         run: python update_readmes.py
       
-      - name: Deploy to GitHub Pages
+      - name: Prepare docs directory
         run: |
-          # 创建临时目录
-          TEMP_DIR=$(mktemp -d)
+          # 确保docs目录存在
+          mkdir -p docs
           
-          # 复制docs目录内容到临时目录
-          cp -r docs/* $TEMP_DIR/
+          # 复制所有章节到docs目录
+          cp -r Chapter* docs/
           
-          # 确保.nojekyll文件存在
-          touch $TEMP_DIR/.nojekyll
+          # 复制主文件到docs目录
+          cp README.md docs/
+          cp SUMMARY.md docs/
+          cp CHANGELOG.md docs/
           
-          # 复制章节文件到临时目录
-          cp -r Chapter* $TEMP_DIR/
+          # 确保.nojekyll文件存在（禁用Jekyll）
+          touch docs/.nojekyll
           
-          # 设置git配置
-          cd $TEMP_DIR
-          git init
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          
-          # 添加并提交文件
-          git add .
-          git commit -m "Deploy to GitHub Pages"
-          
-          # 强制推送到gh-pages分支
-          git push -f "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gh-pages
+          # 验证关键文件存在
+          echo "Files in docs directory:"
+          ls -la docs/
+      
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v2
+        with:
+          path: 'docs'
+      
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v2

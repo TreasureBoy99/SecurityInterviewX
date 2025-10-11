@@ -1,0 +1,18 @@
+# 禁用所有可选的Jekyll功能
+plugins: []
+
+# 禁用默认的markdown处理器可能存在的问题
+markdown: kramdown
+
+# 确保不处理SCSS文件
+sass:
+  style: :compressed
+
+# 排除可能引起问题的文件
+exclude:
+  - README.md
+  - SUMMARY.md
+  - CHANGELOG.md
+  - update_readmes.py
+  - .github/
+  - .git/
