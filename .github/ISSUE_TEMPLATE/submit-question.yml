@@ -1,0 +1,82 @@
+name: 提交面试题
+description: 提交新的网络安全面试题及解答
+labels: [新问题]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题分类（请选择对应的章节）
+      description: 请选择最适合这个问题的章节分类
+      options:
+        - Chapter1 - 信息收集
+        - Chapter2 - XSS
+        - Chapter3 - CSRF
+        - Chapter4 - SQL注入
+        - Chapter5 - 横向移动
+        - Chapter6 - 中间件
+        - Chapter7 - 蓝队防守
+        - Chapter8 - 内网穿透
+        - Chapter9 - 权限维持
+        - Chapter10
+        - Chapter11
+        - Chapter12
+        - Chapter13
+        - Chapter14
+        - Chapter15
+        - Chapter16
+        - Chapter17
+        - Chapter18
+        - Chapter19
+        - Chapter20
+        - Chapter21
+        - Chapter22
+        - Chapter23
+        - Chapter24
+        - Chapter25
+        - Chapter26
+        - Chapter27
+        - Chapter28
+        - Chapter29
+        - Chapter30
+        - Chapter31
+        - 其他（请在内容中说明）
+    validations:
+      required: true
+  
+  - type: input
+    id: title
+    attributes:
+      label: 问题标题
+      description: 请提供简洁明了的问题标题
+      placeholder: 例如：如何处理子域名爆破的泛解析问题
+    validations:
+      required: true
+  
+  - type: textarea
+    id: content
+    attributes:
+      label: 问题解答（使用Markdown格式）
+      description: 请提供详细的问题解答，支持Markdown格式
+      placeholder: |
+        # 解答
+        
+        ## 方法一：DNS记录验证
+        ...
+        
+        ## 方法二：内容校验
+        ...
+    validations:
+      required: true
+  
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: 提交声明
+      description: 提交前请确认以下内容
+      options:
+        - label: 我确认提交的内容不包含敏感信息
+          required: true
+        - label: 我确认提交的内容为原创或已获得授权
+          required: true
+        - label: 我确认已使用Markdown格式编写内容（如有代码块请使用```包裹）
+          required: true

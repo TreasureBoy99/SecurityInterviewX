@@ -1,0 +1,99 @@
+name: Process Issue Submissions
+
+on:
+  issues:
+    types: [opened, labeled]
+
+jobs:
+  process-question:
+    if: contains(github.event.issue.labels.*.name, '新问题')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Extract issue information
+        id: extract
+        run: |
+          # 解析issue内容，提取分类、标题和内容
+          BODY="${{ github.event.issue.body }}"
+          
+          # 提取分类（简化版，实际可能需要更复杂的解析）
+          CATEGORY=$(echo "$BODY" | grep -oP '问题分类（请选择对应的章节）\s*\|\s*\K.*(?=\s*\|)')
+          if [ -z "$CATEGORY" ]; then
+            CATEGORY=$(echo "$BODY" | grep -m 1 -oP '问题分类.*?\s+[A-Za-z0-9]+')
+            CATEGORY=$(echo "$CATEGORY" | grep -oP '[A-Za-z0-9]+$')
+          fi
+          
+          # 提取标题
+          TITLE=$(echo "$BODY" | grep -oP '问题标题\s*\|\s*\K.*(?=\s*\|)')
+          if [ -z "$TITLE" ]; then
+            TITLE="${{ github.event.issue.title }}"
+          fi
+          
+          # 提取内容
+          CONTENT=$(echo "$BODY" | sed -n '/问题解答（使用Markdown格式）/,/提交声明/p' | sed '1d;$d')
+          
+          # 输出到环境变量
+          echo "CATEGORY=$CATEGORY" >> $GITHUB_ENV
+          echo "TITLE=$TITLE" >> $GITHUB_ENV
+          echo "CONTENT=$CONTENT" >> $GITHUB_ENV
+      - name: Create markdown file
+        run: |
+          # 确定章节目录
+          CHAPTER_DIR=$(echo "$CATEGORY" | grep -oP 'Chapter\d+')
+          if [ -z "$CHAPTER_DIR" ]; then
+            CHAPTER_DIR="Chapter1"
+          fi
+          
+          # 检查目录是否存在
+          if [ ! -d "$CHAPTER_DIR" ]; then
+            mkdir -p "$CHAPTER_DIR"
+          fi
+          
+          # 确定文件序号
+          CHAPTER_NUM=$(echo "$CHAPTER_DIR" | grep -oP '\d+')
+          LAST_FILE=$(ls -1 "$CHAPTER_DIR"/*.md 2>/dev/null | grep -v README.md | sort -V | tail -n 1)
+          if [ -z "$LAST_FILE" ]; then
+            FILE_NUM="1"
+          else
+            FILE_NUM=$(echo "$LAST_FILE" | grep -oP '\d+-(\d+)' | cut -d'-' -f2)
+            FILE_NUM=$((FILE_NUM + 1))
+          fi
+          
+          # 创建Markdown文件
+          FILE_PATH="$CHAPTER_DIR/$CHAPTER_NUM-$FILE_NUM.md"
+          
+          # 写入内容（确保正确格式）
+          echo "### $TITLE" > "$FILE_PATH"
+          echo "" >> "$FILE_PATH"
+          echo "$CONTENT" >> "$FILE_PATH"
+          
+          echo "Created file: $FILE_PATH"
+          echo "FILE_PATH=$FILE_PATH" >> $GITHUB_ENV
+      - name: Update README files
+        run: python update_readmes.py
+      - name: Commit changes
+        run: |
+          git config --global user.name 'GitHub Action'
+          git config --global user.email 'action@github.com'
+          git add "$FILE_PATH"
+          git add "*/README.md" README.md SUMMARY.md
+          git commit -m "Add new question from issue #${{ github.event.issue.number }}"
+          git push
+      - name: Comment on issue
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `✅ 您的问题已成功添加到项目中！\n\n- 分类: ${{ env.CATEGORY }}\n- 文件位置: ${{ env.FILE_PATH }}\n\n文档已自动更新。感谢您的贡献！`
+            })
