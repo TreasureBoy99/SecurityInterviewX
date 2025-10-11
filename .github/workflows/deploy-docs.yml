@@ -28,37 +28,10 @@ jobs:
       - name: Update README files
         run: python update_readmes.py
       - name: Deploy to GitHub Pages
-        run: |
-          # 先检查docs目录是否存在并包含index.html
-          if [ ! -f "./docs/index.html" ]; then
-            echo "错误: docs/index.html 文件不存在"
-            exit 1
-          fi
-          
-          # 创建临时目录
-          mkdir -p gh-pages-deploy
-          
-          # 配置Git
-          git config --global user.name 'GitHub Actions Bot'
-          git config --global user.email 'actions@github.com'
-          
-          # 复制必要文件到临时目录
-          cp -r ./docs/* gh-pages-deploy/
-          # 复制.nojekyll文件到临时目录
-          touch gh-pages-deploy/.nojekyll
-          # 复制必要的章节文件到临时目录（docsify需要访问这些文件）
-          cp -r ./Chapter* gh-pages-deploy/
-          cp README.md gh-pages-deploy/
-          cp SUMMARY.md gh-pages-deploy/
-          cp CHANGELOG.md gh-pages-deploy/
-          
-          # 切换到临时目录
-          cd gh-pages-deploy
-          
-          # 初始化git仓库
-          git init
-          git add .
-          git commit -m "Deploy docs update $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
-          
-          # 强制推送到gh-pages分支
-          git push --force "https://${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" master:gh-pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          force_orphan: true
+          enable_jekyll: false  # 明确禁用Jekyll构建
+          allow_empty_commit: false
