@@ -9,71 +9,63 @@ on:
       - 'README.md'
       - 'SUMMARY.md'
   workflow_dispatch:
-    inputs:
-      reason:
-        description: 'Reason for manual deployment'
-        required: false
-        default: 'Manual trigger'
 
-# 设置GITHUB_TOKEN权限
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# 允许一个并发部署
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  # 构建工作
+  # Build job
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      
+
       - name: Update README files
         run: python update_readmes.py
-      
-      - name: Setup Pages
-        uses: actions/configure-pages@v3
-      
-      - name: Prepare deployment directory
+
+      - name: Build site
         run: |
-          # 创建部署目录
+          # Create _site directory
           mkdir -p _site
           
-          # 复制所有章节到部署目录
+          # Copy all content to _site directory
           cp -r Chapter* _site/ 2>/dev/null || echo "No Chapter directories to copy"
-          
-          # 复制主文件到部署目录
           cp README.md _site/ 2>/dev/null || echo "README.md not found"
           cp SUMMARY.md _site/ 2>/dev/null || echo "SUMMARY.md not found"
           cp CHANGELOG.md _site/ 2>/dev/null || echo "CHANGELOG.md not found"
-          
-          # 复制docs目录内容到部署目录根目录
           cp -r docs/* _site/ 2>/dev/null || echo "No docs content to copy"
           
-          # 确保.nojekyll文件存在（禁用Jekyll）
+          # Ensure .nojekyll file exists
           touch _site/.nojekyll
           
-          # 验证关键文件存在
-          echo "Files in deployment directory:"
+          # List files for debugging
+          echo "Files in _site directory:"
           ls -la _site/
-      
+
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v2
+        uses: actions/upload-pages-artifact@v3
         with:
           path: ./_site
 
-  # 部署工作
+  # Deployment job
   deploy:
     environment:
       name: github-pages
@@ -83,4 +75,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v2
+        uses: actions/deploy-pages@v4
